@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VIP Tracker · Interactive demo (fictional data)</title>
+  <meta name="description" content="Self-contained interactive demo of VIP Tracker — Hub, Calendar Procedure, Leave & Replacement, and Cheat Sheet. All sample data is fictional. No backend required." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#070b12;
+      --panel:rgba(16,24,38,0.88);
+      --panel2:rgba(22,32,50,0.95);
+      --border:rgba(120,160,210,0.14);
+      --border-hi:rgba(90,200,250,0.38);
+      --text:#f2f6fb;
+      --text2:#c9d7ea;
+      --muted:#8fa4bd;
+      --accent:#5ac8fa;
+      --accent2:#7dd3fc;
+      --accent-glow:rgba(90,200,250,0.22);
+      --gold:#f5c842;
+      --done:#3dd68c;
+      --ooo:#ff5f70;
+      --wfh:#5ac8fa;
+      --purple:#b39ef0;
+      --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+      --font:"IBM Plex Sans",system-ui,sans-serif;
+      --shadow:0 18px 50px rgba(0,0,0,0.45);
+      --ease:cubic-bezier(0.22,1,0.36,1);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%}
+    body{
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(ellipse 90% 55% at 8% -8%, rgba(10,138,223,0.26), transparent 55%),
+        radial-gradient(ellipse 55% 40% at 95% 0%, rgba(61,214,140,0.10), transparent 50%),
+        radial-gradient(ellipse 50% 35% at 80% 100%, rgba(179,158,240,0.10), transparent 55%),
+        linear-gradient(165deg,#070b12,#0a1018 48%,#080d14);
+      -webkit-font-smoothing:antialiased;
+    }
+    button,input{font:inherit;color:inherit}
+    a{color:var(--accent)}
+
+    .share-bar{
+      position:sticky;top:0;z-index:60;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:10px 18px;
+      background:rgba(8,12,20,0.92);backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(245,200,66,0.28);
+    }
+    .share-bar .msg{font-size:12.5px;color:#e8d59a;line-height:1.45}
+    .share-bar .msg b{color:var(--gold)}
+    .share-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .share-actions button{
+      border:1px solid var(--border);background:var(--panel2);border-radius:999px;
+      padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .share-actions button:hover{border-color:var(--border-hi)}
+    .share-actions .primary{
+      background:linear-gradient(135deg,#0a8adf,#5ac8fa);border:none;color:#071620;
+    }
+
+    .shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 46px)}
+    .nav{
+      border-right:1px solid var(--border);
+      background:rgba(8,10,16,0.92);
+      padding:20px 12px;
+      display:flex;flex-direction:column;gap:4px;
+      position:sticky;top:46px;height:calc(100vh - 46px);
+    }
+    .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:800;font-size:14px}
+    .brand-mark{
+      width:28px;height:28px;border-radius:8px;
+      background:linear-gradient(135deg,#046bb3,#5ac8fa);
+      box-shadow:0 0 20px var(--accent-glow);
+    }
+    .nav-link{
+      display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+      padding:10px 12px;border-radius:10px;border:1px solid transparent;
+      background:transparent;color:var(--text2);font-size:13.5px;font-weight:500;cursor:pointer;
+    }
+    .nav-link:hover{background:rgba(255,255,255,0.05);color:var(--text)}
+    .nav-link.active{
+      color:var(--text);font-weight:600;
+      background:linear-gradient(90deg,rgba(10,138,223,0.28),transparent);
+      border-color:rgba(90,200,250,0.28);
+    }
+    .nav-ico{width:18px;text-align:center;color:var(--accent)}
+    .nav-foot{
+      margin-top:auto;padding:12px;border:1px solid var(--border);border-radius:12px;
+      background:var(--panel);font-size:12px;color:var(--muted);
+    }
+    .nav-foot b{display:block;color:var(--text);margin-bottom:2px;font-weight:700}
+
+    .main{padding:22px 28px 56px;max-width:1400px}
+    .view{display:none;animation:fade .28s var(--ease)}
+    .view.on{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    .eyebrow{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:8px}
+    .hello{
+      font-size:30px;font-weight:900;margin:0 0 6px;letter-spacing:-.3px;line-height:1.1;
+      background:linear-gradient(130deg,var(--text) 0%,var(--accent2) 50%,var(--gold) 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .sub{font-size:13px;color:var(--muted)}
+    .mock-tag{
+      display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;
+      font-size:10px;font-weight:800;letter-spacing:.4px;
+      background:rgba(245,200,66,0.16);color:var(--gold);vertical-align:middle;
+    }
+
+    .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    .topbar h1{margin:0 0 4px;font-size:24px;font-weight:800;letter-spacing:-.3px}
+    .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn,.chip{
+      border:1px solid var(--border);background:var(--panel2);border-radius:10px;
+      padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer;
+    }
+    .btn:hover,.chip:hover{border-color:var(--border-hi)}
+    .btn.primary{
+      background:linear-gradient(135deg,#3ab4e8,#5ac8fa 55%,#8fdcff);
+      border:none;color:#071620;font-weight:800;
+    }
+    .chip{border-radius:999px;padding:5px 11px;font-size:11.5px;color:var(--text2);background:transparent}
+    .chip.on{background:rgba(10,138,223,0.22);border-color:var(--border-hi);color:var(--text)}
+
+    .card{
+      background:linear-gradient(180deg,rgba(22,32,50,0.95),rgba(14,20,32,0.92));
+      border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;
+    }
+    .card-h{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:12px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);
+    }
+    .card-h h2{margin:0;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--text)}
+    .card-b{padding:14px}
+    .add{border:1px solid var(--border);background:rgba(90,200,250,0.12);color:var(--accent);border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+
+    .att-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 28px}
+    .att{display:flex;align-items:center;gap:14px;padding:18px 20px}
+    .att .n{font-size:26px;font-weight:800;line-height:1}
+    .att .l{font-size:12px;color:var(--muted);margin-top:3px}
+
+    .hub-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .hub-card{
+      text-align:center;padding:32px 22px;cursor:pointer;border-radius:18px;
+      border:1px solid var(--border);background:var(--panel);
+      transition:transform .22s var(--ease),border-color .22s,box-shadow .22s;
+    }
+    .hub-card:hover{
+      transform:translateY(-5px);border-color:rgba(90,200,250,0.45);
+      box-shadow:0 20px 50px rgba(0,0,0,0.4),0 0 40px rgba(90,200,250,0.12);
+    }
+    .hub-card .ico{
+      width:64px;height:64px;margin:0 auto 16px;border-radius:16px;display:grid;place-items:center;
+      background:linear-gradient(145deg,rgba(90,200,250,0.18),rgba(90,200,250,0.06));
+      color:var(--accent);font-size:22px;
+    }
+    .hub-card h3{margin:0 0 8px;font-size:16px;font-weight:800}
+    .hub-card p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+    .hub-card .cta{color:var(--accent);font-size:13px;font-weight:700}
+
+    .kpi{
+      display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;
+      border:1px solid rgba(10,138,223,0.25);background:rgba(10,138,223,0.10);margin-bottom:14px;
+    }
+    .kpi b{font-size:13px}
+    .kpi span{font-size:12px;color:var(--muted)}
+
+    .cal-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .cal-wrap{overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+    .cal-table{width:100%;border-collapse:collapse;min-width:980px;font-size:12px}
+    .cal-table th,.cal-table td{border-bottom:1px solid rgba(255,255,255,0.05);padding:9px 6px;text-align:center}
+    .cal-table th{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;background:#101826;position:sticky;top:0}
+    .cal-table th.task,.cal-table td.task{text-align:left;padding-left:12px;min-width:180px;position:sticky;left:0;background:#101826;z-index:1}
+    .ok{color:var(--done);font-weight:800}
+    .bad{color:var(--ooo);font-weight:800}
+    .muted-cell{color:var(--muted);font-weight:700}
+    .mark{cursor:pointer;user-select:none;border-radius:8px;transition:background .15s}
+    .mark:hover{background:rgba(90,200,250,0.12)}
+    .legend .hint{color:var(--accent)}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+
+    .rep-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+    .leave-row{
+      display:grid;grid-template-columns:108px 1fr auto;gap:10px;align-items:center;
+      padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;
+      background:rgba(255,255,255,0.02);
+    }
+    .tag-off{color:var(--ooo);font-weight:800;font-size:11px}
+    .tag-wfh{color:var(--wfh);font-weight:800;font-size:11px}
+    .cov{display:inline-flex;padding:4px 8px;border-radius:8px;background:rgba(61,214,140,0.12);color:var(--done);font-size:12px;font-weight:700}
+    .week{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .day{border:1px solid var(--border);border-radius:12px;padding:10px;background:rgba(255,255,255,0.02);min-height:118px}
+    .day .d{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+    .day .who{font-size:12px;margin:4px 0}
+
+    .search{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .search input{
+      flex:1;min-width:220px;background:var(--panel);border:1px solid var(--border);
+      border-radius:12px;padding:11px 14px;outline:none;color:var(--text);
+    }
+    .search input:focus{border-color:var(--border-hi);box-shadow:0 0 0 3px var(--accent-glow)}
+    .grid-top{display:grid;grid-template-columns:1fr 1fr .9fr 1.2fr;gap:14px;margin-bottom:14px}
+    .grid-mid{display:grid;grid-template-columns:1.6fr .9fr;gap:14px;margin-bottom:14px}
+    .code-chip{
+      display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;
+      padding:9px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);margin-bottom:8px;
+    }
+    .code-chip .num{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:15px}
+    .code-chip .label{font-size:12.5px;color:var(--text2)}
+    .plus{text-align:center;padding:18px 10px 8px}
+    .plus .eye{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+    .plus .big{
+      font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:2px;margin:10px 0 14px;
+      background:linear-gradient(90deg,#fff,var(--accent));
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .link{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:9px 11px;border-radius:10px;border:1px solid var(--border);
+      background:rgba(255,255,255,0.03);text-decoration:none;color:var(--text);font-size:12.5px;font-weight:600;
+    }
+    .link span{color:var(--muted);font-size:11px}
+    table.data{width:100%;border-collapse:collapse;font-size:12.5px}
+    table.data th{text-align:left;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;padding:8px;border-bottom:1px solid var(--border)}
+    table.data td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.04)}
+    .mono{font-family:var(--mono);font-size:12px}
+    .badge{display:inline-flex;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid transparent}
+    .badge.a{background:rgba(10,138,223,0.15);color:var(--accent);border-color:rgba(90,200,250,0.25)}
+    .badge.b{background:rgba(106,140,255,0.15);color:#9bb0ff;border-color:rgba(106,140,255,0.3)}
+    .badge.c{background:rgba(106,79,212,0.18);color:#b7a4ff;border-color:rgba(106,79,212,0.35)}
+    .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .filter{border:1px solid var(--border);background:transparent;color:var(--text2);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer}
+    .filter.on{background:rgba(10,138,223,0.2);border-color:var(--border-hi);color:var(--text)}
+
+    .toast{
+      position:fixed;bottom:22px;right:22px;z-index:70;
+      background:#123052;border:1px solid var(--border-hi);color:var(--text);
+      padding:10px 14px;border-radius:10px;font-size:13px;
+      opacity:0;transform:translateY(8px);transition:.2s ease;pointer-events:none;
+    }
+    .toast.show{opacity:1;transform:none}
+
+    .story{
+      margin:0 0 18px;padding:14px 16px;border-radius:14px;
+      border:1px solid rgba(90,200,250,0.22);background:rgba(10,138,223,0.08);
+      font-size:13px;line-height:1.55;color:var(--text2);
+    }
+    .story strong{color:var(--text)}
+
+    @media (max-width:1100px){
+      .shell{grid-template-columns:1fr}
+      .nav{position:relative;top:0;height:auto}
+      .att-grid,.hub-cards,.grid-top,.grid-mid,.rep-grid{grid-template-columns:1fr}
+      .week{grid-template-columns:1fr 1fr}
+      .links{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="share-bar">
+    <div class="msg">
+      <b>Interactive demo</b> — VIP Tracker product UI with <b>100% fictional data</b>. No login, API, or secrets. Open this file in a browser.
+    </div>
+    <div class="share-actions">
+      <button type="button" id="copyPathBtn">Copy file path</button>
+      <button type="button" class="primary" id="resetDemoBtn">Reset demo</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="nav">
+      <div class="brand"><div class="brand-mark"></div> VIP Tracker</div>
+      <button type="button" class="nav-link active" data-go="hub"><span class="nav-ico">⌂</span> Hub</button>
+      <button type="button" class="nav-link" data-go="calendar"><span class="nav-ico">▦</span> Calendar Procedure</button>
+      <button type="button" class="nav-link" data-go="replacement"><span class="nav-ico">↻</span> Replacement</button>
+      <button type="button" class="nav-link" data-go="cheatsheet"><span class="nav-ico">⌘</span> Cheat Sheet</button>
+      <div class="nav-foot">
+        <b>Maya Chen · Admin</b>
+        Demo persona · click every module
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- HUB -->
+      <section class="view on" id="view-hub">
+        <div class="story">
+          <strong>What this product does:</strong> one command center for a VIP ops team —
+          daily task tracking, leave coverage rotation, and a live ops cheat sheet —
+          with SSO, role-based access, and automations behind the scenes.
+        </div>
+        <div class="eyebrow">Nova Care · VIP Ops</div>
+        <h1 class="hello">Hello, Maya</h1>
+        <div class="sub">Wednesday, 11 Nov 2026 · Command Center <span class="mock-tag">FAKE DATA</span></div>
+
+        <div class="att-grid">
+          <div class="card att"><div><div class="n" style="color:var(--done)">11</div><div class="l">In office</div></div></div>
+          <div class="card att"><div><div class="n" style="color:var(--accent)">5</div><div class="l">Working remotely</div></div></div>
+          <div class="card att"><div><div class="n" style="color:var(--purple)">2</div><div class="l">On leave</div></div></div>
+        </div>
+
+        <div class="hub-cards">
+          <div class="hub-card" data-go="calendar">
+            <div class="ico">▦</div>
+            <h3>Calendar Procedure</h3>
+            <p>Daily task board with Done / Fail / OOO marks, filters, and auto-sync status.</p>
+            <div class="cta">Open →</div>
+          </div>
+          <div class="hub-card" data-go="replacement">
+            <div class="ico">↻</div>
+            <h3>Leave &amp; Replacement</h3>
+            <p>Track absences and rotate account coverage so nothing drops when someone is off.</p>
+            <div class="cta">Open →</div>
+          </div>
+          <div class="hub-card" data-go="cheatsheet">
+            <div class="ico">⌘</div>
+            <h3>Cheat Sheet</h3>
+            <p>Codes, links, and useful accounts in one editable ops desk — searchable and role-aware.</p>
+            <div class="cta">Open →</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" id="view-calendar">
+        <div class="topbar">
+          <div>
+            <h1>Calendar Procedure <span class="mock-tag">FAKE DATA</span></h1>
+            <div class="sub">Daily tasks monitoring · November 2026</div>
+          </div>
+          <div class="top-actions">
+            <button class="btn" type="button" data-go="hub">‹ Command Center</button>
+            <button class="btn primary" type="button">Active</button>
+            <button class="btn" type="button">Archive</button>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div>⏸</div>
+          <div>
+            <b>KPI markup run</b><br />
+            <span>Idle until next sync · sample status only</span>
+          </div>
+        </div>
+
+        <div class="cal-toolbar">
+          <button class="chip on" type="button">All</button>
+          <button class="chip" type="button">Care</button>
+          <button class="chip" type="button">Community</button>
+          <button class="chip" type="button">Campaigns</button>
+          <span style="flex:1"></span>
+          <span class="sub">61 task(s) · November</span>
+          <button class="btn" type="button">‹ Oct</button>
+          <button class="btn" type="button">Nov 2026</button>
+          <button class="btn" type="button">Dec ›</button>
+        </div>
+
+        <div class="cal-wrap">
+          <table class="cal-table">
+            <thead>
+              <tr>
+                <th class="task">Task</th>
+                <th>Maya</th><th>Jordan</th><th>Riley</th><th>Avery</th><th>Sam</th><th>Casey</th><th>Taylor</th><th>Morgan</th>
+              </tr>
+            </thead>
+            <tbody id="calBody">
+              <tr>
+                <td class="task"><span style="color:var(--accent);font-weight:700">Care</span> · Priority inbox sweep</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark bad" data-s="fail">✗</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td>
+              </tr>
+              <tr>
+                <td class="task"><span style="color:var(--gold);font-weight:700">Campaigns</span> · Daily push QA</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark muted-cell" data-s="ooo">OOO</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark bad" data-s="fail">✗</td><td class="mark ok" data-s="done">✓</td>
+              </tr>
+              <tr>
+                <td class="task"><span style="color:var(--purple);font-weight:700">Community</span> · Social post check</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark muted-cell" data-s="ooo">OOO</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td>
+              </tr>
+              <tr>
+                <td class="task"><span style="color:var(--done);font-weight:700">Ops</span> · Weekend prep</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td>
+                <td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td><td class="mark ok" data-s="done">✓</td>
+              </tr>
+              <tr>
+                <td class="task"><span style="color:var(--accent);font-weight:700">Info</span> · TL note</td>
+                <td colspan="8" style="text-align:left;color:var(--muted);padding-left:12px;">Marked Info — excluded from fail rate (sample)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span><b class="ok">✓</b> Done</span>
+          <span><b class="bad">✗</b> Fail</span>
+          <span><b class="muted-cell">OOO</b> Covered / leave</span>
+          <span class="hint">Click any mark to cycle status</span>
+        </div>
+      </section>
+
+      <!-- REPLACEMENT -->
+      <section class="view" id="view-replacement">
+        <div class="topbar">
+          <div>
+            <h1>Leave &amp; Account Replacement <span class="mock-tag">FAKE DATA</span></h1>
+            <div class="sub">Coverage rotation · VIP Care · this week</div>
+          </div>
+          <div class="top-actions">
+            <button class="btn" type="button" data-go="hub">‹ Command Center</button>
+            <button class="btn primary" type="button" id="addLeaveBtn">+ Add leave</button>
+          </div>
+        </div>
+
+        <div class="rep-grid">
+          <div class="card">
+            <div class="card-h"><h2>This week · who is off</h2></div>
+            <div class="card-b">
+              <div class="leave-row">
+                <span class="tag-off">OFF · Tue–Wed</span>
+                <div><b>Jordan Blake</b><div style="font-size:12px;color:var(--muted)">Vacation</div></div>
+                <span class="cov">→ Riley</span>
+              </div>
+              <div class="leave-row">
+                <span class="tag-off">OFF · Fri</span>
+                <div><b>Avery Kim</b><div style="font-size:12px;color:var(--muted)">Vacation</div></div>
+                <span class="cov">→ Sam</span>
+              </div>
+              <div class="leave-row">
+                <span class="tag-wfh">WFH · Thu</span>
+                <div><b>Casey Quinn</b><div style="font-size:12px;color:var(--muted)">No replacement needed</div></div>
+                <span style="color:var(--muted);font-size:12px;">—</span>
+              </div>
+              <div class="leave-row">
+                <span class="tag-off">OFF · Mon–Tue</span>
+                <div><b>Taylor Brooks</b><div style="font-size:12px;color:var(--muted)">Special desk · covered</div></div>
+                <span class="cov">→ Morgan</span>
+              </div>
+              <div id="extraLeave"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Tomorrow’s holds · reminders</h2></div>
+            <div class="card-b">
+              <div class="leave-row" style="grid-template-columns:1fr">
+                <div>
+                  <div style="font-weight:700;margin-bottom:4px">🤝 Riley Santos</div>
+                  <div style="font-size:12.5px;color:var(--text2)">Tomorrow you hold <b>Jordan Blake</b>’s account</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:4px">Inbox reminder · 09:00 local</div>
+                </div>
+              </div>
+              <div class="leave-row" style="grid-template-columns:1fr">
+                <div>
+                  <div style="font-weight:700;margin-bottom:4px">🤝 Morgan Lee</div>
+                  <div style="font-size:12.5px;color:var(--text2)">Tomorrow you hold <b>Taylor Brooks</b>’s account</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:4px">Visitor sees bell + Replacement module</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-h"><h2>Coverage board · Mon–Fri</h2></div>
+          <div class="card-b">
+            <div class="week">
+              <div class="day"><div class="d">MON 10</div><div class="who tag-off">Taylor OFF</div><div class="who cov">Morgan holds</div></div>
+              <div class="day"><div class="d">TUE 11</div><div class="who tag-off">Jordan OFF</div><div class="who tag-off">Taylor OFF</div><div class="who cov">Riley · Morgan</div></div>
+              <div class="day"><div class="d">WED 12</div><div class="who tag-off">Jordan OFF</div><div class="who cov">Riley holds</div></div>
+              <div class="day"><div class="d">THU 13</div><div class="who tag-wfh">Casey WFH</div><div class="who" style="color:var(--muted)">No hold</div></div>
+              <div class="day"><div class="d">FRI 14</div><div class="who tag-off">Avery OFF</div><div class="who cov">Sam holds</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHEAT SHEET -->
+      <section class="view" id="view-cheatsheet">
+        <div class="topbar">
+          <div>
+            <h1>Cheat Sheet <span class="mock-tag">FAKE DATA</span></h1>
+            <div class="sub">Codes, links, and useful accounts — fictional placeholders only</div>
+          </div>
+          <div class="top-actions">
+            <button class="btn" type="button" data-go="hub">‹ Command Center</button>
+            <button class="btn primary" type="button" id="toastSave">Save changes</button>
+          </div>
+        </div>
+
+        <div class="search">
+          <input id="q" type="search" placeholder="Search person, account, UID, link, code…" />
+          <button class="btn" type="button" id="clearSearch">Clear</button>
+        </div>
+
+        <div class="grid-top">
+          <div class="card">
+            <div class="card-h"><h2>Gift codes</h2><button class="add" type="button">+ Add new</button></div>
+            <div class="card-b">
+              <div class="code-chip"><span class="num">250</span><span class="label">Welcome pack</span><button class="btn" type="button">Copy</button></div>
+              <div class="code-chip"><span class="num">500</span><span class="label">Loyalty boost</span><button class="btn" type="button">Copy</button></div>
+              <div class="code-chip"><span class="num">1000</span><span class="label">Win-back</span><button class="btn" type="button">Copy</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Basket codes</h2><button class="add" type="button">+ Add new</button></div>
+            <div class="card-b">
+              <div class="code-chip"><span class="num">B12</span><span class="label">Starter basket</span><button class="btn" type="button">Copy</button></div>
+              <div class="code-chip"><span class="num">B40</span><span class="label">Seasonal loot</span><button class="btn" type="button">Copy</button></div>
+              <div class="code-chip"><span class="num">B99</span><span class="label">VIP exclusive</span><button class="btn" type="button">Copy</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Plus subscription</h2></div>
+            <div class="card-b">
+              <div class="plus">
+                <div class="eye">Active code</div>
+                <div class="big">NOVA-PLUS-DEMO</div>
+                <button class="btn primary" type="button" style="width:100%">Copy code</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Useful links</h2><button class="add" type="button">+ Add new</button></div>
+            <div class="card-b">
+              <div class="links">
+                <a class="link" href="#" onclick="return false">Ops wiki <span>↗</span></a>
+                <a class="link" href="#" onclick="return false">Runbook <span>↗</span></a>
+                <a class="link" href="#" onclick="return false">Shift board <span>↗</span></a>
+                <a class="link" href="#" onclick="return false">Escalation <span>↗</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-mid">
+          <div class="card">
+            <div class="card-h"><h2>Useful accounts</h2><button class="add" type="button">+ Add new</button></div>
+            <div class="card-b">
+              <div class="filters">
+                <button class="filter on" type="button">All</button>
+                <button class="filter" type="button">Care</button>
+                <button class="filter" type="button">Special</button>
+                <button class="filter" type="button">Community</button>
+              </div>
+              <table class="data">
+                <thead><tr><th>Name</th><th>Login</th><th>Type</th><th>Password</th></tr></thead>
+                <tbody>
+                  <tr><td>Maya Chen</td><td class="mono">maya.demo</td><td><span class="badge a">Care</span></td><td class="mono">••••••••</td></tr>
+                  <tr><td>Jordan Blake</td><td class="mono">jordan.demo</td><td><span class="badge b">Special</span></td><td class="mono">••••••••</td></tr>
+                  <tr><td>Riley Santos</td><td class="mono">riley.demo</td><td><span class="badge a">Care</span></td><td class="mono">••••••••</td></tr>
+                  <tr><td>Avery Kim</td><td class="mono">avery.demo</td><td><span class="badge c">Community</span></td><td class="mono">••••••••</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>Management UIDs</h2><button class="add" type="button">+ Add new</button></div>
+            <div class="card-b">
+              <div style="display:grid;gap:8px">
+                <div class="code-chip"><span class="label">Lead desk</span><span class="num" style="justify-self:end">1002001</span></div>
+                <div class="code-chip"><span class="label">Night cover</span><span class="num" style="justify-self:end">1002002</span></div>
+                <div class="code-chip"><span class="label">Escalation</span><span class="num" style="justify-self:end">1002003</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Saved (demo only)</div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function go(id){
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + id));
+      document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.go === id));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-go]").forEach(el => {
+      el.addEventListener("click", () => go(el.dataset.go));
+    });
+
+    document.querySelectorAll(".chip,.filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const group = btn.parentElement.querySelectorAll(btn.classList.contains("chip") ? ".chip" : ".filter");
+        group.forEach(b => b.classList.remove("on"));
+        btn.classList.add("on");
+      });
+    });
+
+    document.querySelectorAll(".code-chip .btn, .plus .btn").forEach(btn => {
+      btn.addEventListener("click", () => showToast("Copied (sample)"));
+    });
+
+    document.getElementById("toastSave").addEventListener("click", () => showToast("Saved (demo only)"));
+
+    const markCycle = [
+      { s: "done", cls: "mark ok", text: "✓" },
+      { s: "fail", cls: "mark bad", text: "✗" },
+      { s: "ooo", cls: "mark muted-cell", text: "OOO" },
+      { s: "empty", cls: "mark muted-cell", text: "—" }
+    ];
+
+    function paintMark(el, state){
+      const next = markCycle.find((m) => m.s === state) || markCycle[0];
+      el.className = next.cls;
+      el.dataset.s = next.s;
+      el.textContent = next.text;
+    }
+
+    document.getElementById("calBody").addEventListener("click", (e) => {
+      const cell = e.target.closest(".mark");
+      if (!cell) return;
+      const idx = markCycle.findIndex((m) => m.s === cell.dataset.s);
+      paintMark(cell, markCycle[(idx + 1) % markCycle.length].s);
+    });
+
+    document.getElementById("addLeaveBtn").addEventListener("click", () => {
+      const host = document.getElementById("extraLeave");
+      if (host.dataset.added === "1") {
+        showToast("Sample leave already added");
+        return;
+      }
+      host.dataset.added = "1";
+      host.innerHTML =
+        '<div class="leave-row">' +
+        '<span class="tag-wfh">WFH · Fri</span>' +
+        '<div><b>Sam Rivera</b><div style="font-size:12px;color:var(--muted)">Demo leave · no replacement</div></div>' +
+        '<span style="color:var(--muted);font-size:12px;">—</span>' +
+        "</div>";
+      showToast("Added fictional leave row");
+    });
+
+    const q = document.getElementById("q");
+    const clearSearch = document.getElementById("clearSearch");
+    function filterRows(){
+      const term = (q.value || "").toLowerCase().trim();
+      document.querySelectorAll("#view-cheatsheet table.data tbody tr").forEach(row => {
+        row.style.display = !term || row.textContent.toLowerCase().includes(term) ? "" : "none";
+      });
+    }
+    q.addEventListener("input", filterRows);
+    clearSearch.addEventListener("click", () => { q.value = ""; filterRows(); });
+
+    document.getElementById("copyPathBtn").addEventListener("click", async () => {
+      const path = location.href.startsWith("file:") ? decodeURIComponent(location.pathname) : location.href;
+      try{
+        await navigator.clipboard.writeText(path);
+        showToast("Path copied");
+      }catch{
+        showToast(path);
+      }
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>
