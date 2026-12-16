@@ -1,26 +1,29 @@
-# VIP Tracker — Interactive Demo
+AI-Assisted Internal Application Development
 
-Self-contained product UI demo (Hub, Calendar Procedure, Leave & Replacement, Cheat Sheet).
 
-- **No backend, login, or secrets**
-- **All sample names, codes, and marks are fictional**
-- Open `index.html` in a browser, or host the `demo/` folder on GitHub Pages / any static host
+Designed and drove the development of an internal application aimed at centralizing VIP operations, improving workflow visibility, and reducing manual processes.
 
-## Try it
+Used Cursor and AI-assisted development workflows to build, debug, validate, and deploy a full-stack application.
 
-```bash
-# from this folder
-start index.html   # Windows
-# or: open index.html / xdg-open index.html
-```
+Technology & architecture:
+• Frontend: React, TypeScript, Material UI, Redux
+• Backend: NestJS
+• Database: MariaDB
+• Authentication: Azure AD
+• Deployment: Lynx
+• Data sources: Monday.com, Vertica
+• AI integration: LiteLLM proxy, Grok, Claude fallback
+• Development and operations: MCP integrations, DataGrip, OpenSearch, Vault
 
-## What’s included
+Key functionality:
+• Operational calendar synchronized with Monday.com.
+• KPI monitoring and guest-account validation using Royal Kit data from Vertica.
+• Social Dashboard with AI-powered copy generation and campaign idea generation.
+• Context-grounded AI outputs using Monday.com updates, editor notes, and a dedicated VIP copywriting skill.
+• Integration with internal databases and deployment infrastructure.
 
-| Screen | You can |
-|--------|---------|
-| Hub | Jump into the three modules |
-| Calendar | Click marks to cycle Done → Fail → OOO → empty |
-| Leave & Replacement | Browse coverage; add one sample leave row |
-| Cheat Sheet | Search accounts; copy sample codes |
+My contribution:
 
-Social Dashboard, SSO, Monday sync, Vertica, and LLM features are **not** in this demo.
+Owned the product requirements, business logic, functionality, and validation process. Used AI-assisted development to implement and troubleshoot features, worked with production data and internal integrations, reviewed application behavior, and managed the process from local development through deployment.
+
+The project provided hands-on experience in AI-assisted full-stack development, LLM integration, database operations, production troubleshooting, and translating business requirements into working software.
